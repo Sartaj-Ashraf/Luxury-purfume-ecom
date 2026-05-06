@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+@theme {
+  /* Luxury Color Palette */
+  --color-gold: #d4af37;
+  --color-gold-light: #e8c84a;
+  --color-gold-dark: #b8941f;
+  --color-gold-muted: #c9a84c;
+
+  --color-black: #0a0a0a;
+  --color-black-light: #1a1a1a;
+  --color-black-lighter: #2a2a2a;
+  --color-black-soft: #111111;
+
+  --color-cream: #f5f0e8;
+  --color-cream-dark: #e8e0d0;
+  --color-cream-light: #faf8f4;
+
+  --color-rose: #c9a9a6;
+  --color-rose-dark: #a67c79;
+
+  --color-silver: #c0c0c0;
+  --color-silver-light: #e0e0e0;
+
+  /* Semantic Colors */
+  --color-primary: var(--color-gold);
+  --color-primary-foreground: var(--color-black);
+  --color-background: var(--color-black);
+  --color-foreground: var(--color-cream);
+  --color-muted: var(--color-black-lighter);
+  --color-muted-foreground: var(--color-silver);
+  --color-border: rgba(212, 175, 55, 0.2);
+  --color-accent: var(--color-gold);
+  --color-accent-foreground: var(--color-black);
+  --color-card: var(--color-black-light);
+  --color-card-foreground: var(--color-cream);
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #ffffff;
+  --color-success: #16a34a;
+  --color-success-foreground: #ffffff;
+  --color-warning: #ca8a04;
+  --color-warning-foreground: #ffffff;
+
+  /* Typography */
+  --font-serif: "Playfair Display", "Georgia", serif;
+  --font-sans: "Inter", "system-ui", sans-serif;
+  --font-display: "Cormorant Garamond", "Playfair Display", serif;
+
+  /* Spacing */
+  --spacing-section: 6rem;
+  --spacing-content: 2rem;
+
+  /* Animations */
+  --animate-fade-in: fade-in 0.6s ease-out;
+  --animate-fade-up: fade-up 0.6s ease-out;
+  --animate-slide-in: slide-in 0.4s ease-out;
+  --animate-shimmer: shimmer 2s infinite;
+  --animate-pulse-gold: pulse-gold 2s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes pulse-gold {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.4); }
+  50% { box-shadow: 0 0 0 10px rgba(212, 175, 55, 0); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* Custom Utilities */
+@utility text-balance {
+  text-wrap: balance;
+}
+
+@utility glass {
+  background: rgba(10, 10, 10, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(212, 175, 55, 0.15);
+}
+
+@utility glass-light {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+@utility gold-gradient {
+  background: linear-gradient(135deg, #d4af37 0%, #f0d878 50%, #b8941f 100%);
+}
+
+@utility gold-text {
+  background: linear-gradient(135deg, #d4af37 0%, #f0d878 50%, #b8941f 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@utility luxury-shadow {
+  box-shadow: 0 4px 30px rgba(212, 175, 55, 0.15), 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+@utility luxury-shadow-lg {
+  box-shadow: 0 10px 40px rgba(212, 175, 55, 0.2), 0 4px 6px rgba(0, 0, 0, 0.4);
+}
+
+@utility shimmer-bg {
+  background: linear-gradient(90deg, #1a1a1a 25%, #2a2a2a 50%, #1a1a1a 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Global Styles */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-black);
+    color: var(--color-cream);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: rgba(212, 175, 55, 0.3);
+    color: var(--color-cream);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-black);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-gold-dark);
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-gold);
+  }
+}
