@@ -2,7 +2,7 @@ import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+// import { motion } from 'framer-motion';
 
 const collections = [
   {
@@ -54,27 +54,18 @@ export default function CollectionsPage() {
     <main className="min-h-screen bg-black pt-32">
       <Navbar />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-16"
-        >
+        <div className="text-center mb-16">
           <h1 className="font-[family-name:var(--font-playfair)] text-4xl lg:text-5xl text-cream mb-4">
             Our <span className="gold-text italic">Collections</span>
           </h1>
           <p className="text-cream/50 max-w-2xl mx-auto">
             Explore our curated collections, each telling a unique story through the art of perfumery.
           </p>
-        </motion.div>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {collections.map((collection, index) => (
-            <motion.div
-              key={collection.slug}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-            >
+            <div key={collection.slug}>
               <Link href={`/shop?fragranceType=${collection.slug}`}>
                 <div className="group relative aspect-[4/5] overflow-hidden rounded-lg">
                   <Image
@@ -99,7 +90,7 @@ export default function CollectionsPage() {
                   </div>
                 </div>
               </Link>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

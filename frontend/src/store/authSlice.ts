@@ -10,13 +10,28 @@ interface AuthState {
   error: string | null;
 }
 
-const initialState: AuthState = {
-  user: null,
-  token: typeof window !== 'undefined' ? localStorage.getItem('token') : null,
-  isAuthenticated: false,
-  isLoading: false,
-  error: null,
+const getInitialAuthState = (): AuthState => {
+  if (typeof window === 'undefined') {
+    return {
+      user: null,
+      token: null,
+      isAuthenticated: false,
+      isLoading: false,
+      error: null,
+    };
+  }
+  
+  const token = localStorage.getItem('token');
+  return {
+    user: null,
+    token,
+    isAuthenticated: !!token,
+    isLoading: false,
+    error: null,
+  };
 };
+
+const initialState: AuthState = getInitialAuthState();
 
 export const loginUser = createAsyncThunk(
   'auth/login',
@@ -146,9 +161,17 @@ const authSlice = createSlice({
         state.user = action.payload;
         state.isAuthenticated = true;
       })
-      .addCase(fetchUser.rejected, (state) => {
+      .addCase(fetchUser.rejected, (state, action) => {
         state.isLoading = false;
-        state.isAuthenticated = false;
+        // Only clear authentication if it's a 401 error (unauthorized)
+        const errorMessage = action.payload as string;
+        if (errorMessage?.includes('401') || errorMessage?.includes('unauthorized')) {
+          state.user = null;
+          state.token = null;
+          state.isAuthenticated = false;
+          localStorage.removeItem('token');
+          localStorage.removeItem('refreshToken');
+        }
       });
   },
 });

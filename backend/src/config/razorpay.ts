@@ -1,8 +1,23 @@
 import Razorpay from 'razorpay';
 
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID as string,
-  key_secret: process.env.RAZORPAY_KEY_SECRET as string,
-});
+let razorpayInstance: Razorpay | null = null;
 
-export default razorpay;
+const getRazorpayInstance = (): Razorpay => {
+  if (!razorpayInstance) {
+    const keyId = process.env.RAZORPAY_KEY_ID;
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    
+    if (!keyId || !keySecret) {
+      throw new Error('Razorpay credentials are missing. Please check your environment variables: RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET');
+    }
+    
+    razorpayInstance = new Razorpay({
+      key_id: keyId,
+      key_secret: keySecret,
+    });
+  }
+  
+  return razorpayInstance;
+};
+
+export default getRazorpayInstance;

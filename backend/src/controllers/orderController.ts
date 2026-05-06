@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import crypto from 'crypto';
 import { Order, Cart, Product, Coupon, User, Notification } from '../models';
-import razorpay from '../config/razorpay';
+import getRazorpayInstance from '../config/razorpay';
 import { sendEmail } from '../config/email';
 import { AuthRequest } from '../middleware/auth';
 import { logger } from '../config/logger';
@@ -66,6 +66,7 @@ export const createPaymentOrder = async (req: AuthRequest, res: Response) => {
     const totalAmount = Math.round(cart.subtotal + cart.tax + cart.shipping - discount);
 
     // Create Razorpay order
+    const razorpay = getRazorpayInstance();
     const razorpayOrder = await razorpay.orders.create({
       amount: totalAmount * 100, // Razorpay expects amount in paise
       currency: 'INR',

@@ -123,7 +123,7 @@ export default function CartPage() {
                 >
                   <div className="relative w-24 h-24 shrink-0 rounded-lg overflow-hidden">
                     <Image
-                      src={item.product.images[0]}
+                      src={item.product.images?.[0] || '/images/placeholder.jpg'}
                       alt={item.product.name}
                       fill
                       className="object-cover"
@@ -133,10 +133,10 @@ export default function CartPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <Link href={`/product/${item.product.slug}`} className="text-cream font-medium hover:text-gold transition-colors line-clamp-1">
-                          {item.product.name}
+                        <Link href={`/product/${item.product.slug || '#'}`} className="text-cream font-medium hover:text-gold transition-colors line-clamp-1">
+                          {item.product.name || 'Unknown Product'}
                         </Link>
-                        <p className="text-cream/50 text-sm">{item.product.brand}</p>
+                        <p className="text-cream/50 text-sm">{item.product.brand || 'Unknown Brand'}</p>
                         {item.variant && <p className="text-gold-muted text-xs mt-1">Size: {item.variant}</p>}
                       </div>
                       <button
@@ -162,7 +162,7 @@ export default function CartPage() {
                           <Plus className="w-3 h-3" />
                         </button>
                       </div>
-                      <p className="text-gold font-bold">₹{(item.price * item.quantity).toLocaleString()}</p>
+                      <p className="text-gold font-bold">₹{((item.price || 0) * item.quantity).toLocaleString()}</p>
                     </div>
                   </div>
                 </motion.div>

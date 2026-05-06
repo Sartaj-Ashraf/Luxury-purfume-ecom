@@ -1,5 +1,12 @@
 import axios from 'axios';
 
+// Global callback to update Redux store when tokens are refreshed
+let tokenRefreshCallback: ((tokens: { token: string; refreshToken: string }) => void) | null = null;
+
+export const setTokenRefreshCallback = (callback: (tokens: { token: string; refreshToken: string }) => void) => {
+  tokenRefreshCallback = callback;
+};
+
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api',
   headers: {
@@ -46,6 +53,12 @@ api.interceptors.response.use(
           localStorage.setItem('token', token);
           localStorage.setItem('refreshToken', newRefreshToken);
           api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+          
+          // Update Redux store with new tokens
+          if (tokenRefreshCallback) {
+            tokenRefreshCallback({ token, refreshToken: newRefreshToken });
+          }
+          
           return api(originalRequest);
         }
       } catch (refreshError) {

@@ -30,6 +30,7 @@ const seedData = async () => {
     const products = [
       {
         name: 'Royal Oud Imperial',
+        slug: 'royal-oud-imperial',
         description: 'A majestic blend of rare oud wood, saffron, and amber. This exquisite fragrance captures the essence of Middle Eastern royalty with deep woody notes and a warm, lingering finish. Perfect for evening wear and special occasions.',
         price: 12999,
         discountPrice: 10999,
@@ -64,6 +65,7 @@ const seedData = async () => {
       },
       {
         name: 'Midnight Rose Noir',
+        slug: 'midnight-rose-noir',
         description: 'An enchanting floral masterpiece combining Bulgarian rose, blackcurrant, and dark chocolate. A sophisticated feminine fragrance that evolves from bright floral to deep, sensual warmth.',
         price: 8999,
         discountPrice: 7499,
@@ -97,6 +99,7 @@ const seedData = async () => {
       },
       {
         name: 'Citrus Vert Supreme',
+        slug: 'citrus-vert-supreme',
         description: 'A vibrant burst of Mediterranean citrus with bergamot, grapefruit, and green tea. Fresh, invigorating, and perfect for daytime wear. A modern classic that energizes and uplifts.',
         price: 6499,
         discountPrice: null,
@@ -129,6 +132,7 @@ const seedData = async () => {
       },
       {
         name: 'Sultan Musk Elixir',
+        slug: 'sultan-musk-elixir',
         description: 'Pure white musk blended with precious woods and oriental spices. A timeless masculine fragrance that commands attention with its clean yet powerful presence.',
         price: 15999,
         discountPrice: 13999,
@@ -162,6 +166,7 @@ const seedData = async () => {
       },
       {
         name: 'Amber Wood Reserve',
+        slug: 'amber-wood-reserve',
         description: 'Rich amber combined with aged oak and warm spices. A sophisticated woody fragrance that evokes the feeling of an ancient library filled with leather-bound books and exotic treasures.',
         price: 11499,
         discountPrice: 9999,
@@ -194,6 +199,7 @@ const seedData = async () => {
       },
       {
         name: 'Oriental Spice Journey',
+        slug: 'oriental-spice-journey',
         description: 'An exotic voyage through the spice routes with cinnamon, clove, and exotic resins. Warm, spicy, and utterly captivating. Perfect for those who dare to stand out.',
         price: 7999,
         discountPrice: 6999,
