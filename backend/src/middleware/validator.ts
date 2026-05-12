@@ -47,6 +47,16 @@ export const validateReview = [
   handleValidationErrors
 ];
 
+export const validateCategory = [
+  body('name').trim().notEmpty().withMessage('Category name is required').isLength({ max: 100 }),
+  body('slug').optional().matches(/^[a-z0-9-]+$/).withMessage('Slug can only contain lowercase letters, numbers, and hyphens'),
+  body('description').optional().trim().isLength({ max: 500 }).withMessage('Description cannot exceed 500 characters'),
+  body('parentCategory').optional().isMongoId().withMessage('Invalid parent category ID'),
+  body('displayOrder').optional().isInt({ min: 0 }).withMessage('Display order must be a non-negative integer'),
+  body('isActive').optional().isBoolean().withMessage('isActive must be a boolean'),
+  handleValidationErrors
+];
+
 export const validateOrder = [
   body('shippingAddress').isObject().withMessage('Shipping address is required'),
   body('shippingAddress.fullName').notEmpty().withMessage('Full name is required'),

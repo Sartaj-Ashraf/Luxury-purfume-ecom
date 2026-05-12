@@ -1,6 +1,6 @@
-# Luxury Perfume E-Commerce Platform
+# Heaven's Aroma E-Commerce Platform
 
-A complete, production-grade luxury perfume e-commerce platform with full-stack architecture.
+A complete, production-grade Heaven's Aroma e-commerce platform with full-stack architecture.
 
 ## Project Structure
 

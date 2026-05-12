@@ -6,3 +6,4 @@ export { default as Coupon } from './Coupon';
 export { default as Wishlist } from './Wishlist';
 export { default as Analytics } from './Analytics';
 export { default as Notification } from './Notification';
+export { default as Category } from './Category';

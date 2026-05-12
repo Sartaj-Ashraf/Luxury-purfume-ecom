@@ -18,7 +18,7 @@ const seedData = async () => {
     // Create admin user
     const admin = await User.create({
       name: 'Admin',
-      email: process.env.ADMIN_EMAIL || 'admin@luxuryperfume.com',
+      email: process.env.ADMIN_EMAIL || 'admin@heavensaroma.com',
       password: process.env.ADMIN_PASSWORD || 'admin123',
       role: 'superadmin',
       isEmailVerified: true

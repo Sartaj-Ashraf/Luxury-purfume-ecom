@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { Product, Analytics } from '../models';
+import { Product, Analytics, Category } from '../models';
 import cloudinary from '../config/cloudinary';
 import { AuthRequest } from '../middleware/auth';
 import { logger } from '../config/logger';
@@ -197,6 +197,19 @@ export const createProduct = async (req: AuthRequest, res: Response) => {
   try {
     const productData = req.body;
 
+    // Check if user is admin or super admin
+    if (req.user.role !== 'admin' && req.user.role !== 'superadmin') {
+      return res.status(403).json({ success: false, error: 'Access denied' });
+    }
+
+    // Validate category exists
+    if (productData.category) {
+      const category = await Category.findById(productData.category);
+      if (!category || !category.isActive) {
+        return res.status(400).json({ success: false, error: 'Invalid or inactive category' });
+      }
+    }
+
     // Handle image uploads
     if (req.files && Array.isArray(req.files)) {
       const uploadPromises = (req.files as any[]).map(file =>
@@ -213,8 +226,29 @@ export const createProduct = async (req: AuthRequest, res: Response) => {
       productData.images = await Promise.all(uploadPromises);
     }
 
+    // Ensure inventory tracking fields
+    productData.stock = productData.stock || 0;
+    productData.variants = productData.variants || [];
+    
+    // Calculate total stock from variants if provided
+    if (productData.variants.length > 0) {
+      productData.stock = productData.variants.reduce((total: number, variant: any) => total + (variant.stock || 0), 0);
+    }
+
     const product = await Product.create(productData);
-    res.status(201).json({ success: true, data: product });
+
+    // Update category product count
+    if (productData.category) {
+      await Category.findByIdAndUpdate(
+        productData.category,
+        { $inc: { productCount: 1 } }
+      );
+    }
+
+    const populatedProduct = await Product.findById(product._id)
+      .populate('category', 'name slug');
+
+    res.status(201).json({ success: true, data: populatedProduct });
   } catch (error: any) {
     logger.error('Create product error:', error);
     res.status(500).json({ success: false, error: error.message });
@@ -228,6 +262,35 @@ export const updateProduct = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
     const updateData = req.body;
+
+    // Check if user is admin or super admin
+    if (req.user.role !== 'admin' && req.user.role !== 'superadmin') {
+      return res.status(403).json({ success: false, error: 'Access denied' });
+    }
+
+    // Get current product for comparison
+    const currentProduct = await Product.findById(id);
+    if (!currentProduct) {
+      return res.status(404).json({ success: false, error: 'Product not found' });
+    }
+
+    // Handle category change
+    const oldCategoryId = currentProduct.category;
+    const newCategoryId = updateData.category;
+
+    if (newCategoryId && newCategoryId !== oldCategoryId?.toString()) {
+      // Validate new category exists
+      const category = await Category.findById(newCategoryId);
+      if (!category || !category.isActive) {
+        return res.status(400).json({ success: false, error: 'Invalid or inactive category' });
+      }
+
+      // Update category product counts
+      if (oldCategoryId) {
+        await Category.findByIdAndUpdate(oldCategoryId, { $inc: { productCount: -1 } });
+      }
+      await Category.findByIdAndUpdate(newCategoryId, { $inc: { productCount: 1 } });
+    }
 
     // Handle new image uploads
     if (req.files && Array.isArray(req.files) && (req.files as any[]).length > 0) {
@@ -246,14 +309,15 @@ export const updateProduct = async (req: AuthRequest, res: Response) => {
       updateData.images = [...(updateData.existingImages || []), ...newImages];
     }
 
+    // Update inventory tracking
+    if (updateData.variants) {
+      updateData.stock = updateData.variants.reduce((total: number, variant: any) => total + (variant.stock || 0), 0);
+    }
+
     const product = await Product.findByIdAndUpdate(id, updateData, {
       new: true,
       runValidators: true
-    });
-
-    if (!product) {
-      return res.status(404).json({ success: false, error: 'Product not found' });
-    }
+    }).populate('category', 'name slug');
 
     res.status(200).json({ success: true, data: product });
   } catch (error: any) {
@@ -268,15 +332,202 @@ export const updateProduct = async (req: AuthRequest, res: Response) => {
 export const deleteProduct = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const product = await Product.findByIdAndUpdate(id, { isActive: false }, { new: true });
 
+    // Check if user is admin or super admin
+    if (req.user.role !== 'admin' && req.user.role !== 'superadmin') {
+      return res.status(403).json({ success: false, error: 'Access denied' });
+    }
+
+    const product = await Product.findById(id);
     if (!product) {
       return res.status(404).json({ success: false, error: 'Product not found' });
     }
 
-    res.status(200).json({ success: true, message: 'Product deleted successfully' });
+    // Check if product has active orders
+    const { Order } = await import('../models');
+    const activeOrders = await Order.countDocuments({
+      'items.product': id,
+      status: { $in: ['pending', 'processing', 'shipped'] }
+    });
+
+    if (activeOrders > 0) {
+      return res.status(400).json({ 
+        success: false, 
+        error: 'Cannot delete product with active orders',
+        activeOrders 
+      });
+    }
+
+    // Soft delete product
+    product.isActive = false;
+    await product.save();
+
+    // Update category product count
+    if (product.category) {
+      await Category.findByIdAndUpdate(
+        product.category,
+        { $inc: { productCount: -1 } }
+      );
+    }
+
+    res.status(200).json({ 
+      success: true, 
+      message: 'Product deleted successfully',
+      deletedProduct: product
+    });
   } catch (error: any) {
     logger.error('Delete product error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+};
+
+// @desc    Update product inventory
+// @route   PUT /api/products/:id/inventory
+// @access  Admin
+export const updateInventory = async (req: AuthRequest, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { stock, variants, operation = 'set' } = req.body; // operation can be 'set', 'add', 'subtract'
+
+    // Check if user is admin or super admin
+    if (req.user.role !== 'admin' && req.user.role !== 'superadmin') {
+      return res.status(403).json({ success: false, error: 'Access denied' });
+    }
+
+    const product = await Product.findById(id);
+    if (!product) {
+      return res.status(404).json({ success: false, error: 'Product not found' });
+    }
+
+    // Update variants if provided
+    if (variants && Array.isArray(variants)) {
+      product.variants = variants.map((variant: any) => ({
+        ...variant,
+        stock: variant.stock || 0
+      }));
+      
+      // Calculate total stock from variants
+      product.stock = variants.reduce((total: number, variant: any) => total + (variant.stock || 0), 0);
+    } else if (typeof stock === 'number') {
+      // Update main stock directly
+      if (operation === 'add') {
+        product.stock += stock;
+      } else if (operation === 'subtract') {
+        product.stock = Math.max(0, product.stock - stock);
+      } else {
+        product.stock = stock;
+      }
+    }
+
+    await product.save();
+
+    res.status(200).json({ 
+      success: true, 
+      data: { 
+        stock: product.stock,
+        variants: product.variants
+      }
+    });
+  } catch (error: any) {
+    logger.error('Update inventory error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+};
+
+// @desc    Check product availability
+// @route   POST /api/products/check-availability
+// @access  Public
+export const checkAvailability = async (req: Request, res: Response) => {
+  try {
+    const { items } = req.body; // Array of { productId, quantity, variant? }
+
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ success: false, error: 'Invalid items array' });
+    }
+
+    const availabilityChecks = await Promise.all(
+      items.map(async (item: any) => {
+        const product = await Product.findById(item.productId);
+        if (!product || !product.isActive) {
+          return {
+            productId: item.productId,
+            available: false,
+            reason: 'Product not found or inactive'
+          };
+        }
+
+        let available = true;
+        let reason = '';
+        let availableStock = 0;
+
+        if (item.variant) {
+          // Check specific variant availability
+          const variant = product.variants.find((v: any) => v.size === item.variant);
+          if (!variant) {
+            available = false;
+            reason = 'Variant not found';
+          } else {
+            availableStock = variant.stock || 0;
+            available = availableStock >= item.quantity;
+            if (!available) {
+              reason = `Insufficient stock for variant ${item.variant}. Available: ${availableStock}`;
+            }
+          }
+        } else {
+          // Check overall product availability
+          availableStock = product.stock || 0;
+          available = availableStock >= item.quantity;
+          if (!available) {
+            reason = `Insufficient stock. Available: ${availableStock}`;
+          }
+        }
+
+        return {
+          productId: item.productId,
+          variant: item.variant,
+          requestedQuantity: item.quantity,
+          available,
+          availableStock,
+          reason: available ? '' : reason
+        };
+      })
+    );
+
+    const allAvailable = availabilityChecks.every(check => check.available);
+
+    res.status(200).json({
+      success: true,
+      allAvailable,
+      checks: availabilityChecks
+    });
+  } catch (error: any) {
+    logger.error('Check availability error:', error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+};
+
+// @desc    Get low stock products
+// @route   GET /api/products/low-stock
+// @access  Admin
+export const getLowStockProducts = async (req: AuthRequest, res: Response) => {
+  try {
+    const { threshold = 5 } = req.query;
+
+    // Check if user is admin or super admin
+    if (req.user.role !== 'admin' && req.user.role !== 'superadmin') {
+      return res.status(403).json({ success: false, error: 'Access denied' });
+    }
+
+    const products = await Product.find({
+      isActive: true,
+      stock: { $lte: Number(threshold) }
+    })
+    .populate('category', 'name slug')
+    .sort({ stock: 1 });
+
+    res.status(200).json({ success: true, data: products });
+  } catch (error: any) {
+    logger.error('Get low stock products error:', error);
     res.status(500).json({ success: false, error: error.message });
   }
 };

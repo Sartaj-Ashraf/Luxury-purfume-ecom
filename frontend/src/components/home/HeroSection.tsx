@@ -93,7 +93,7 @@ export default function HeroSection() {
                   transition={{ delay: 0.2 }}
                   className="text-gold tracking-[0.3em] uppercase text-sm mb-4"
                 >
-                  Luxury Perfume Collection
+                  Heaven's Aroma Collection
                 </motion.p>
 
                 <h1 className="font-[family-name:var(--font-playfair)] text-5xl sm:text-6xl lg:text-7xl font-bold mb-2">

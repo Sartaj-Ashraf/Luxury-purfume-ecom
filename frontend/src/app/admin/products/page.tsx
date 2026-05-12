@@ -6,15 +6,18 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import {
-  Plus, Search, Edit2, Eye, EyeOff, Trash2, ChevronLeft, ChevronRight
+  Plus, Search, Edit, Eye, EyeOff, Trash2, ChevronLeft, ChevronRight
 } from 'lucide-react';
 import api from '@/lib/api';
 import toast from 'react-hot-toast';
+import ProductModal from '@/components/admin/ProductModal';
 
 export default function AdminProductsPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState(null);
   const queryClient = useQueryClient();
 
   const { data, isLoading } = useQuery({
@@ -41,6 +44,27 @@ export default function AdminProductsPage() {
     }
   });
 
+  const handleAddProduct = () => {
+    setEditingProduct(null);
+    setIsModalOpen(true);
+  };
+
+  const handleEditProduct = (product: any) => {
+    setEditingProduct(product);
+    setIsModalOpen(true);
+  };
+
+  const handleModalClose = () => {
+    setIsModalOpen(false);
+    setEditingProduct(null);
+  };
+
+  const handleModalSuccess = () => {
+    queryClient.invalidateQueries({ queryKey: ['admin-products'] });
+    setIsModalOpen(false);
+    setEditingProduct(null);
+  };
+
   const products = data?.data || [];
   const pagination = data?.pagination;
 
@@ -48,7 +72,10 @@ export default function AdminProductsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="font-[family-name:var(--font-playfair)] text-2xl text-cream">Products</h2>
-        <button className="flex items-center gap-2 px-4 py-2 bg-gold text-black font-medium text-sm tracking-wider uppercase hover:bg-gold-light transition-colors">
+        <button 
+          onClick={handleAddProduct}
+          className="flex items-center gap-2 px-4 py-2 bg-gold text-black font-medium text-sm tracking-wider uppercase hover:bg-gold-light transition-colors"
+        >
           <Plus className="w-4 h-4" /> Add Product
         </button>
       </div>
@@ -128,6 +155,12 @@ export default function AdminProductsPage() {
                           <Eye className="w-4 h-4" />
                         </Link>
                         <button
+                          onClick={() => handleEditProduct(product)}
+                          className="p-2 text-cream/40 hover:text-gold transition-colors"
+                        >
+                          <Edit className="w-4 h-4" />
+                        </button>
+                        <button
                           onClick={() => toggleMutation.mutate(product._id)}
                           className="p-2 text-cream/40 hover:text-gold transition-colors"
                         >
@@ -167,6 +200,14 @@ export default function AdminProductsPage() {
           )}
         </div>
       )}
+
+      {/* Product Modal */}
+      <ProductModal
+        isOpen={isModalOpen}
+        onClose={handleModalClose}
+        product={editingProduct}
+        onSuccess={handleModalSuccess}
+      />
     </div>
   );
 }

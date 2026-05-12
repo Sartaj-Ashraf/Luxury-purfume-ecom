@@ -2,9 +2,10 @@
 
 import { Provider } from 'react-redux';
 import { store } from '@/store';
-import { setTokenRefreshCallback, api } from '@/lib/api';
+import { setTokenRefreshCallback } from '@/lib/api';
+import api from '@/lib/api';
 import { useDispatch } from 'react-redux';
-import { setUser } from '@/store/authSlice';
+import { setUser, setToken } from '@/store/authSlice';
 import { useEffect } from 'react';
 
 function ReduxProviderInner({ children }: { children: React.ReactNode }) {
@@ -12,13 +13,14 @@ function ReduxProviderInner({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // Set up token refresh callback
-    setTokenRefreshCallback((tokens) => {
-      dispatch(setUser(tokens));
+    setTokenRefreshCallback((token: string) => {
+      // Update the token in the auth state
+      dispatch(setToken(token));
     });
 
     // Cleanup on unmount
     return () => {
-      setTokenRefreshCallback(null);
+      setTokenRefreshCallback(() => {});
     };
   }, [dispatch]);
 

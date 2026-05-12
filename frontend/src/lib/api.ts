@@ -1,9 +1,9 @@
 import axios from 'axios';
 
 // Global callback to update Redux store when tokens are refreshed
-let tokenRefreshCallback: ((tokens: { token: string; refreshToken: string }) => void) | null = null;
+let tokenRefreshCallback: ((token: string) => void) | null = null;
 
-export const setTokenRefreshCallback = (callback: (tokens: { token: string; refreshToken: string }) => void) => {
+export const setTokenRefreshCallback = (callback: (token: string) => void) => {
   tokenRefreshCallback = callback;
 };
 
@@ -12,7 +12,7 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  withCredentials: true,
+  withCredentials: true, // Important for HTTP-only cookies
 });
 
 // Request interceptor
@@ -43,27 +43,24 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
       try {
-        const refreshToken = localStorage.getItem('refreshToken');
-        if (refreshToken) {
-          const response = await axios.post(
-            `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/auth/refresh`,
-            { refreshToken }
-          );
-          const { token, refreshToken: newRefreshToken } = response.data;
-          localStorage.setItem('token', token);
-          localStorage.setItem('refreshToken', newRefreshToken);
-          api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-          
-          // Update Redux store with new tokens
-          if (tokenRefreshCallback) {
-            tokenRefreshCallback({ token, refreshToken: newRefreshToken });
-          }
-          
-          return api(originalRequest);
+        // Let the backend handle refresh token from HTTP-only cookie
+        const response = await axios.post(
+          `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/auth/refresh`,
+          {},
+          { withCredentials: true }
+        );
+        const { token } = response.data;
+        localStorage.setItem('token', token);
+        api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+        
+        // Update Redux store with new token
+        if (tokenRefreshCallback) {
+          tokenRefreshCallback(token);
         }
+        
+        return api(originalRequest);
       } catch (refreshError) {
         localStorage.removeItem('token');
-        localStorage.removeItem('refreshToken');
         window.location.href = '/login';
       }
     }

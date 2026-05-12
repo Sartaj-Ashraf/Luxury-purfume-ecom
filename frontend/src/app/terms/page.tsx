@@ -12,11 +12,11 @@ export default function TermsPage() {
         <div className="space-y-6 text-cream/70 leading-relaxed">
           <section>
             <h2 className="text-cream font-medium text-lg mb-3">Acceptance of Terms</h2>
-            <p>By accessing and using Luxury Perfume, you agree to be bound by these Terms of Service. If you do not agree with any part of these terms, please do not use our services.</p>
+            <p>By accessing and using Heaven's Aroma, you agree to be bound by these Terms of Service. If you do not agree with any part of these terms, please do not use our services.</p>
           </section>
           <section>
             <h2 className="text-cream font-medium text-lg mb-3">Product Authenticity</h2>
-            <p>All products sold on Luxury Perfume are 100% authentic and sourced directly from brands or authorized distributors. We provide certificates of authenticity with every purchase.</p>
+            <p>All products sold on Heaven's Aroma are 100% authentic and sourced directly from brands or authorized distributors. We provide certificates of authenticity with every purchase.</p>
           </section>
           <section>
             <h2 className="text-cream font-medium text-lg mb-3">Orders and Payment</h2>
@@ -28,7 +28,7 @@ export default function TermsPage() {
           </section>
           <section>
             <h2 className="text-cream font-medium text-lg mb-3">Intellectual Property</h2>
-            <p>All content on this website, including images, text, and logos, is the property of Luxury Perfume and protected by copyright laws.</p>
+            <p>All content on this website, including images, text, and logos, is the property of Heaven's Aroma and protected by copyright laws.</p>
           </section>
         </div>
       </div>

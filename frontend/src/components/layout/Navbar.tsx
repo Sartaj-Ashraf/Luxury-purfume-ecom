@@ -69,7 +69,7 @@ export default function Navbar() {
               <span className="hidden md:inline">Authentic Luxury Fragrances</span>
               <div className="flex gap-4">
                 <span>+91 98765 43210</span>
-                <span className="hidden sm:inline">support@luxuryperfume.com</span>
+                <span className="hidden sm:inline">support@heavensaroma.com</span>
               </div>
             </div>
           </div>
@@ -83,10 +83,10 @@ export default function Navbar() {
               <Crown className="w-7 h-7 text-gold group-hover:scale-110 transition-transform" />
               <div className="flex flex-col">
                 <span className="font-[family-name:var(--font-playfair)] text-xl lg:text-2xl font-bold gold-text tracking-wider">
-                  LUXURY
+                  Heaven's
                 </span>
                 <span className="text-[10px] tracking-[0.3em] text-gold-muted -mt-1 uppercase">
-                  Perfume
+                  Aroma
                 </span>
               </div>
             </Link>

@@ -190,7 +190,7 @@ export const verifyPayment = async (req: AuthRequest, res: Response) => {
       subject: `Order Confirmation - ${orderNumber}`,
       html: `
         <div style="font-family: 'Georgia', serif; max-width: 600px; margin: 0 auto; background: #0a0a0a; color: #d4af37; padding: 40px; border: 1px solid #d4af37;">
-          <h1 style="text-align: center; color: #d4af37; font-weight: 300; letter-spacing: 3px;">LUXURY PERFUME</h1>
+          <h1 style="text-align: center; color: #d4af37; font-weight: 300; letter-spacing: 3px;">Heaven's Aroma</h1>
           <h2 style="color: #fff; font-weight: 300;">Order Confirmed</h2>
           <p style="color: #ccc;">Thank you for your order, ${req.user.name}!</p>
           <p style="color: #d4af37; font-size: 18px;">Order Number: <strong>${orderNumber}</strong></p>

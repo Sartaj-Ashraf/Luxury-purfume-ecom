@@ -1,6 +1,6 @@
-# Luxury Perfume - Backend
+# Heaven's Aroma - Backend
 
-Production-grade Node.js/Express API for luxury perfume e-commerce platform.
+Production-grade Node.js/Express API for Heaven's Aroma e-commerce platform.
 
 ## Features
 

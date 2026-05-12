@@ -15,7 +15,7 @@ export default function AboutPage() {
         <div className="relative aspect-video rounded-lg overflow-hidden mb-12">
           <Image
             src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=1200"
-            alt="Luxury Perfume Craftsmanship"
+            alt="Heaven's Aroma Craftsmanship"
             fill
             className="object-cover"
             sizes="100vw"
@@ -25,7 +25,7 @@ export default function AboutPage() {
 
         <div className="space-y-8 text-cream/70 leading-relaxed">
           <p className="text-lg">
-            Founded in 2010, Luxury Perfume began as a small atelier in the heart of Mumbai, 
+            Founded in 2010, Heaven's Aroma began as a small atelier in the heart of Mumbai, 
             driven by a singular vision: to bring the world&apos;s most exquisite fragrances to 
             discerning connoisseurs across India.
           </p>

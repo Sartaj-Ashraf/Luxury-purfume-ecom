@@ -2,8 +2,8 @@ import { Router } from 'express';
 import {
   register,
   login,
-  verifyEmail,
-  resendVerification,
+  verifyOtp,
+  resendOtp,
   forgotPassword,
   resetPassword,
   getMe,
@@ -20,8 +20,8 @@ const router = Router();
 
 router.post('/register', authLimiter, validateRegister, register);
 router.post('/login', authLimiter, validateLogin, login);
-router.get('/verify-email/:token', verifyEmail);
-router.post('/resend-verification', resendVerification);
+router.post('/verify-otp', verifyOtp);
+router.post('/resend-otp', resendOtp);
 router.post('/forgot-password', authLimiter, forgotPassword);
 router.put('/reset-password/:token', resetPassword);
 router.get('/me', protect, getMe);

@@ -41,7 +41,7 @@ export default function StorySection() {
             </h2>
             <div className="space-y-4 text-cream/60 leading-relaxed">
               <p>
-                Founded in 2010, Luxury Perfume began as a small atelier in the heart of Mumbai, 
+                Founded in 2010, Heaven's Aroma began as a small atelier in the heart of Mumbai, 
                 driven by a singular vision: to bring the world's most exquisite fragrances to discerning 
                 connoisseurs across India.
               </p>

@@ -1,6 +1,6 @@
-# Luxury Perfume - Frontend
+# Heaven's Aroma - Frontend
 
-A production-grade luxury perfume e-commerce platform built with Next.js 15, React 19, TypeScript, and Tailwind CSS v4.
+A production-grade Heaven's Aroma e-commerce platform built with Next.js 15, React 19, TypeScript, and Tailwind CSS v4.
 
 ## Features
 

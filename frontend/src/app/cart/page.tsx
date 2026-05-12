@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import api from '@/lib/api';
 import { RootState } from '@/store';
-import { fetchCart, updateQuantityAsync, removeFromCartAsync, applyCouponAsync, removeCoupon } from '@/store/cartSlice';
+import { fetchCart, updateQuantityAsync, removeFromCartAsync, applyCouponAsync } from '@/store/cartSlice';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import toast from 'react-hot-toast';
@@ -197,12 +197,12 @@ export default function CartPage() {
               {cart.coupon && (
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-green-400">Coupon: {cart.coupon}</span>
-                  <button
+                  {/* <button
                     onClick={() => dispatch(removeCoupon() as any)}
                     className="text-cream/40 hover:text-red-400"
                   >
                     Remove
-                  </button>
+                  </button> */}
                 </div>
               )}
 

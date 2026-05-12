@@ -6,3 +6,5 @@ export { default as wishlistRoutes } from './wishlistRoutes';
 export { default as userRoutes } from './userRoutes';
 export { default as adminRoutes } from './adminRoutes';
 export { default as analyticsRoutes } from './analyticsRoutes';
+export { default as categoryRoutes } from './categoryRoutes';
+export { default as uploadRoutes } from './uploadRoutes';

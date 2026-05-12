@@ -150,7 +150,7 @@ export default function CheckoutPage() {
         key,
         amount: amount * 100,
         currency: 'INR',
-        name: 'Luxury Perfume',
+        name: 'Heaven's Aroma',
         description: `Order for ${cart.items.length} items`,
         order_id: razorpayOrderId,
         handler: async function (response: any) {

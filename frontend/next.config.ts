@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
     domains: ['images.unsplash.com', 'res.cloudinary.com', 'localhost'],
     formats: ['image/webp', 'image/avif'],
   },
+  qualities: [75, 90],
   experimental: {
     optimizePackageImports: ['lucide-react', '@radix-ui/react-icons'],
   },

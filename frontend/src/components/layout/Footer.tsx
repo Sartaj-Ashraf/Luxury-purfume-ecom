@@ -98,7 +98,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-gold/10 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-cream/40 text-sm">
-            © 2024 Luxury Perfume. All rights reserved.
+            © 2024 Heaven's Aroma. All rights reserved.
           </p>
           <div className="flex gap-6">
             <Link href="/privacy" className="text-cream/40 hover:text-gold text-sm transition-colors">Privacy Policy</Link>

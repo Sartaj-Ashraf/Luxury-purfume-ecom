@@ -1,7 +1,7 @@
 {
   "name": "luxury-perfume-backend",
   "version": "1.0.0",
-  "description": "Production-grade luxury perfume e-commerce backend",
+  "description": "Production-grade Heaven's Aroma e-commerce backend",
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
