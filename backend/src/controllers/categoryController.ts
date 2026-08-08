@@ -17,8 +17,6 @@ export const getCategories = async (req: Request, res: Response) => {
     }
 
     const categories = await Category.find(filter)
-      .populate('parentCategory', 'name slug')
-      .populate('subcategories', 'name slug isActive')
       .sort({ displayOrder: 1, name: 1 })
       .limit(Number(limit))
       .skip((Number(page) - 1) * Number(limit));
@@ -54,9 +52,7 @@ export const getCategory = async (req: Request, res: Response) => {
   try {
     const { slug } = req.params;
     
-    const category = await Category.findOne({ slug, isActive: true })
-      .populate('parentCategory', 'name slug')
-      .populate('subcategories', 'name slug isActive');
+    const category = await Category.findOne({ slug, isActive: true });
 
     if (!category) {
       return res.status(404).json({ success: false, error: 'Category not found' });
@@ -74,7 +70,7 @@ export const getCategory = async (req: Request, res: Response) => {
 // @access  Private (Super Admin only)
 export const createCategory = async (req: AuthRequest, res: Response) => {
   try {
-    const { name, description, image, parentCategory, displayOrder, metadata } = req.body;
+    const { name, description, image, displayOrder, metadata } = req.body;
 
     // Check if user is super admin
     if (req.user.role !== 'superadmin') {
@@ -102,24 +98,11 @@ export const createCategory = async (req: AuthRequest, res: Response) => {
       slug,
       description,
       image,
-      parentCategory,
       displayOrder: displayOrder || 0,
       metadata
     });
 
-    // If parent category is provided, update its subcategories
-    if (parentCategory) {
-      await Category.findByIdAndUpdate(
-        parentCategory,
-        { $push: { subcategories: category._id } }
-      );
-    }
-
-    const populatedCategory = await Category.findById(category._id)
-      .populate('parentCategory', 'name slug')
-      .populate('subcategories', 'name slug');
-
-    res.status(201).json({ success: true, data: populatedCategory });
+    res.status(201).json({ success: true, data: category });
   } catch (error: any) {
     logger.error('Create category error:', error);
     res.status(500).json({ success: false, error: error.message });
@@ -132,7 +115,7 @@ export const createCategory = async (req: AuthRequest, res: Response) => {
 export const updateCategory = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const { name, description, image, parentCategory, displayOrder, isActive, metadata } = req.body;
+    const { name, description, image, displayOrder, isActive, metadata } = req.body;
 
     // Check if user is super admin
     if (req.user.role !== 'superadmin') {
@@ -145,7 +128,7 @@ export const updateCategory = async (req: AuthRequest, res: Response) => {
     }
 
     // Update slug if name changed and slug not provided
-    let updateData: any = { name, description, image, parentCategory, displayOrder, isActive, metadata };
+    let updateData: any = { name, description, image, displayOrder, isActive, metadata };
     
     if (name && name !== category.name && !req.body.slug) {
       updateData.slug = name
@@ -164,32 +147,11 @@ export const updateCategory = async (req: AuthRequest, res: Response) => {
       }
     }
 
-    // Handle parent category changes
-    const oldParentCategory = category.parentCategory;
-    const newParentCategory = parentCategory;
-
-    if (oldParentCategory && oldParentCategory.toString() !== newParentCategory) {
-      // Remove from old parent's subcategories
-      await Category.findByIdAndUpdate(
-        oldParentCategory,
-        { $pull: { subcategories: category._id } }
-      );
-    }
-
-    if (newParentCategory && newParentCategory !== oldParentCategory?.toString()) {
-      // Add to new parent's subcategories
-      await Category.findByIdAndUpdate(
-        newParentCategory,
-        { $push: { subcategories: category._id } }
-      );
-    }
-
     const updatedCategory = await Category.findByIdAndUpdate(
       id,
       updateData,
       { new: true, runValidators: true }
-    ).populate('parentCategory', 'name slug')
-     .populate('subcategories', 'name slug');
+    );
 
     res.status(200).json({ success: true, data: updatedCategory });
   } catch (error: any) {
@@ -213,22 +175,6 @@ export const deleteCategory = async (req: AuthRequest, res: Response) => {
     const category = await Category.findById(id);
     if (!category) {
       return res.status(404).json({ success: false, error: 'Category not found' });
-    }
-
-    // Check if category has subcategories
-    if (category.subcategories.length > 0) {
-      return res.status(400).json({ 
-        success: false, 
-        error: 'Cannot delete category with subcategories. Delete subcategories first.' 
-      });
-    }
-
-    // Remove from parent category's subcategories
-    if (category.parentCategory) {
-      await Category.findByIdAndUpdate(
-        category.parentCategory,
-        { $pull: { subcategories: category._id } }
-      );
     }
 
     await Category.findByIdAndDelete(id);

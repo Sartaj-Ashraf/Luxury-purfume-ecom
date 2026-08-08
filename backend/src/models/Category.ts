@@ -7,8 +7,6 @@ export interface ICategoryDocument extends Document {
   image?: string;
   isActive: boolean;
   displayOrder: number;
-  parentCategory?: mongoose.Types.ObjectId;
-  subcategories: mongoose.Types.ObjectId[];
   productCount: number;
   metadata?: {
     title?: string;
@@ -49,15 +47,6 @@ const CategorySchema = new Schema<ICategoryDocument>({
     type: Number,
     default: 0
   },
-  parentCategory: {
-    type: Schema.Types.ObjectId,
-    ref: 'Category',
-    default: null
-  },
-  subcategories: [{
-    type: Schema.Types.ObjectId,
-    ref: 'Category'
-  }],
   productCount: {
     type: Number,
     default: 0
@@ -77,7 +66,6 @@ const CategorySchema = new Schema<ICategoryDocument>({
 CategorySchema.index({ slug: 1 });
 CategorySchema.index({ isActive: 1 });
 CategorySchema.index({ displayOrder: 1 });
-CategorySchema.index({ parentCategory: 1 });
 
 // Virtual for full path
 CategorySchema.virtual('fullPath').get(function() {

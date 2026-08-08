@@ -32,11 +32,7 @@ export const validateProduct = [
   body('price').isFloat({ min: 0 }).withMessage('Price must be a positive number'),
   body('category').notEmpty().withMessage('Category is required'),
   body('fragranceType').notEmpty().withMessage('Fragrance type is required'),
-  body('sku').notEmpty().withMessage('SKU is required'),
   body('brand').notEmpty().withMessage('Brand is required'),
-  body('volume').notEmpty().withMessage('Volume is required'),
-  body('gender').isIn(['men', 'women', 'unisex']).withMessage('Invalid gender'),
-  body('concentration').isIn(['parfum', 'edp', 'edt', 'edc', 'aftershave']).withMessage('Invalid concentration'),
   handleValidationErrors
 ];
 

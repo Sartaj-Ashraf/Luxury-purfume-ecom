@@ -17,7 +17,7 @@ router.get('/', getCategories);
 router.get('/:slug', getCategory);
 
 // Protected admin routes
-router.post('/', protect, adminOnly, validateCategory, createCategory);
+router.post('/', protect, adminOnly, createCategory);
 router.put('/:id', protect, adminOnly, updateCategory);
 router.delete('/:id', protect, adminOnly, deleteCategory);
 router.put('/reorder', protect, adminOnly, reorderCategories);
